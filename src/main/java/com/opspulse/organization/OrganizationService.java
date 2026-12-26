@@ -1,6 +1,7 @@
 package com.opspulse.organization;
 
 import com.opspulse.common.exception.DuplicateResourceException;
+import com.opspulse.common.exception.ResourceNotFoundException;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -46,5 +47,22 @@ public class OrganizationService {
         return name.toLowerCase(Locale.ROOT)
                 .replaceAll("[^a-z0-9]+","-")
                 .replaceAll("^-|-$","");
+    }
+
+    @Transactional(readOnly = true)
+    public OrganizationResponse getOrganizationBySlug(String slug){
+        String cleanSlug = slug.trim().toLowerCase(Locale.ROOT);
+        Organization organization = organizationRepository
+                .findBySlug(cleanSlug)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Organization with slug '" + cleanSlug + "' not found"
+                ));
+
+        return new OrganizationResponse(
+                organization.getId(),
+                organization.getName(),
+                organization.getSlug(),
+                organization.getCreatedAt()
+        );
     }
 }
